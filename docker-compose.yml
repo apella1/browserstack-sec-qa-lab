@@ -1,0 +1,53 @@
+name: browserstack-lab
+
+services:
+  app:
+    container_name: juice-shop
+    image: bkimminich/juice-shop@sha256:adaf6a6ca50f772dff7d2fe56972c659e81a61e0dbbe607c2b39fefd436e6153
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks: [ lab ]
+
+  proxy:
+    container_name: zap-proxy
+    image: ghcr.io/zaproxy/zaproxy:stable
+    command: >
+      zap.sh -daemon -host 0.0.0.0 -port 8090
+      -config api.key=demo-key
+      -config api.addrs.addr.name=.*
+      -config api.addrs.addr.regex=true
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - ./zap-work:/zap/wrk:rw
+    networks: [ lab ]
+
+  tests:
+    container_name: playwright-tests
+    # match this to the version in tests/package.json
+    image: mcr.microsoft.com/playwright:v1.49.0-noble
+    # only runs when you ask for it
+    profiles: [ "tests" ]
+    working_dir: /work
+    volumes:
+      - ./tests:/work
+    environment:
+      BASE_URL: http://app:3000
+      ZAP_PROXY: http://proxy:8090
+    networks: [ lab ]
+
+  scan:
+    container_name: trivy-scan
+    image: aquasec/trivy:0.76.2
+    # only runs when you ask for it
+    profiles: [ "scan" ]
+    command: >
+      image
+      --severity HIGH,CRITICAL
+      bkimminich/juice-shop@sha256:adaf6a6ca50f772dff7d2fe56972c659e81a61e0dbbe607c2b39fefd436e6153
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+networks:
+  lab:
+    driver: bridge
