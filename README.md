@@ -4,8 +4,6 @@ Demo lab for the talk **"Beyond Functional Testing: Bringing Security into the Q
 
 Runs [OWASP Juice Shop](https://owasp.org/www-project-juice-shop/) (a deliberately vulnerable app) alongside [ZAP](https://www.zaproxy.org/) as a passive scanning proxy. The Playwright tests serve as both functional checks and security regression tests. Trivy is included for image-level CVE detection.
 
-> **Apple Silicon (M1/M2/M4):** all images have `arm64` builds and run natively.
-
 ---
 
 ## Prerequisites
