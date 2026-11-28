@@ -37,7 +37,7 @@ browserstack-sec-qa-lab/
 
 ```bash
 docker compose pull
-docker pull aquasec/trivy:latest
+docker pull aquasec/trivy:0.76.2
 ```
 
 ### 2. Prepare the ZAP working directory
@@ -59,7 +59,7 @@ Both ports bind to `127.0.0.1` only — nothing is reachable from outside your m
 ### 4. Install test dependencies
 
 ```bash
-docker compose run --rm tests npm install
+docker compose run --rm tests npx -y pnpm@9 install --frozen-lockfile
 ```
 
 Run this once. Subsequent runs use the cached modules in `tests/node_modules`.
@@ -71,7 +71,7 @@ Run this once. Subsequent runs use the cached modules in `tests/node_modules`.
 ### Security spec
 
 ```bash
-docker compose run --rm tests npm run test:sec
+docker compose run --rm tests npx -y pnpm@9 test:sec
 ```
 
 Both tests fail against an unpatched Juice Shop — that's intentional. A failing test is a reproducible finding.
@@ -79,7 +79,7 @@ Both tests fail against an unpatched Juice Shop — that's intentional. A failin
 ### Full suite through ZAP (passive scanning)
 
 ```bash
-docker compose run --rm tests npm test
+docker compose run --rm tests npx -y pnpm@9 test
 ```
 
 Traffic is routed through ZAP automatically via the `ZAP_PROXY` environment variable. Captured traffic is available via the ZAP API at `http://localhost:8090`.
@@ -91,7 +91,7 @@ Traffic is routed through ZAP automatically via the `ZAP_PROXY` environment vari
 Runs ZAP's spider and passive scanner directly against the app. Takes about 2 minutes.
 
 ```bash
-docker run --rm --network secqa-lab_lab \
+docker run --rm --network browserstack-lab_lab \
   -v "$(pwd)/zap-work:/zap/wrk:rw" \
   ghcr.io/zaproxy/zaproxy:stable \
   zap-baseline.py -t http://app:3000 -j -m 2 -r baseline.html
@@ -113,7 +113,7 @@ To run directly without Compose:
 
 ```bash
 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-  aquasec/trivy image \
+  aquasec/trivy:0.76.2 image \
   --severity HIGH,CRITICAL \
   bkimminich/juice-shop@sha256:adaf6a6ca50f772dff7d2fe56972c659e81a61e0dbbe607c2b39fefd436e6153
 ```
