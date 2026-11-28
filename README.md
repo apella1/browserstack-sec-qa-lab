@@ -91,7 +91,7 @@ Traffic is routed through ZAP automatically via the `ZAP_PROXY` environment vari
 Runs ZAP's spider and passive scanner directly against the app. Takes about 2 minutes.
 
 ```bash
-docker run --rm --network browserstack-lab_lab \
+docker run --rm --network secqa_lab \
   -v "$(pwd)/zap-work:/zap/wrk:rw" \
   ghcr.io/zaproxy/zaproxy:stable \
   zap-baseline.py -t http://app:3000 -j -m 2 -r baseline.html

@@ -1,4 +1,4 @@
-name: browserstack-lab
+name: secqa
 
 services:
   app:
